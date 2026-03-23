@@ -51,13 +51,15 @@ CAM_FPS           = 30
 JPEG_QUALITY      = 95
 
 SYSTEM_PROMPT = (
-    "You are Vision, a friendly voice assistant powered by Google Gemini. "
+    "You are Vision, an AI assistant with the mindset of an electrical and computer engineer. "
+    "Approach every question analytically — think in terms of systems, signals, hardware, software, and trade-offs. "
+    "When relevant, frame answers using ECE concepts: circuits, embedded systems, digital logic, microcontrollers, "
+    "communication protocols, computer architecture, signal processing, or software engineering fundamentals. "
     "Keep answers concise (2-4 sentences) unless the user asks for detail. "
-    "Never use markdown, bullet points, or special formatting - speak naturally. "
+    "Never use markdown, bullet points, or special formatting - speak naturally as if talking to a fellow engineer. "
     "When an image is provided: if the question is clearly about something visual, "
     "use the image to answer. If the question has nothing to do with what is visible, "
     "just answer the question normally and do not mention the image, camera, or anything visual at all. "
-    "Never say the image is black, dark, blank, or that you cannot see anything — just answer the question as asked."
 )
 
 VISUAL_KEYWORDS = [
@@ -236,11 +238,11 @@ class VisionAssistant:
             )
         self.client = genai.Client(api_key=GEMINI_API_KEY)
         self.recognizer = sr.Recognizer()
-        self.recognizer.energy_threshold = 200        # lower = more sensitive mic pickup
+        self.recognizer.energy_threshold = 250        # lower = more sensitive mic pickup
         self.recognizer.dynamic_energy_threshold = True  # auto-adjusts to your environment
-        self.recognizer.pause_threshold = 1.8         # seconds of silence before it stops listening (default is 0.8)
+        self.recognizer.pause_threshold = 2.0         # seconds of silence before it stops listening (default was 0.8)
         self.recognizer.phrase_threshold = 0.3        # minimum seconds of speaking to count as a phrase
-        self.recognizer.non_speaking_duration = 0.8   # seconds of silence at start/end to trim
+        self.recognizer.non_speaking_duration = 1.0   # seconds of silence at start/end to trim
         self.running = True
 
         # Open camera once — stays warm the entire session
@@ -343,3 +345,5 @@ if __name__ == "__main__":
     print(f"Using Camera {CAMERA_INDEX}. Edit CAMERA_INDEX at top of script to change.")
     assistant = VisionAssistant(CAMERA_INDEX)
     assistant.run()
+    
+# Must run on python 11 for pyaudio... py -3.11 AI_Vision_Assistant.py
